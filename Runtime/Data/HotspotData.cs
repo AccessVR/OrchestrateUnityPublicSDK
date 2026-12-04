@@ -29,6 +29,13 @@ namespace AccessVR.OrchestrateVR.SDK
         /// </summary>
         [JsonIgnore] public HotspotVisibilityOptions Visibility = HotspotVisibilityOptions.Visible;
 
+        /// <summary>
+        /// Stamped by the parent <see cref="HotspotEventData"/>: its layer
+        /// sticks it to a picture, so its position already stands just in
+        /// front of the picture and isn't pushed further out.
+        /// </summary>
+        [JsonIgnore] public bool Stuck;
+
         [JsonIgnore] public Color? BackgroundColor;
         [JsonIgnore] public Color? IconColor;
 

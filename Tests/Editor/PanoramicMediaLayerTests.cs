@@ -144,4 +144,45 @@ namespace AccessVR.OrchestrateVR.SDK.Tests
             Assert.AreEqual(20.0, clip.In, 1e-9);
         }
     }
+    /// <summary>
+    /// A Hotspot layer stuck to a picture: the server saves each Hotspot's
+    /// position just in front of its spot, so the app takes it as it is.
+    /// </summary>
+    public class StuckHotspotTests
+    {
+        private static HotspotEventData Make(string stickTo) => (HotspotEventData) EventDataFactory.Make(
+            @"{""id"": ""spots"", ""eventType"": 5" + stickTo + @", ""hotspots"": [
+                {""id"": ""door"", ""name"": ""Door"", ""position"": {""X"": 0, ""Y"": 0, ""Z"": -0.6467}, ""scale"": 0.13}]}", null);
+
+        [Test]
+        public void TestAStuckLayersHotspotsKnowTheyAreStuck()
+        {
+            HotspotEventData layer = Make(@", ""stickTo"": ""pano""");
+
+            Assert.AreEqual("pano", layer.StickTo);
+            Assert.IsTrue(layer.Hotspots.Single().Stuck);
+        }
+
+        [Test]
+        public void TestALayerStuckToNothingLeavesItsHotspotsAsTheyWere()
+        {
+            Assert.IsFalse(Make("").Hotspots.Single().Stuck);
+            Assert.IsFalse(Make(@", ""stickTo"": null").Hotspots.Single().Stuck);
+        }
+
+        [Test]
+        public void TestAStuckLayerFindsItsPictureInTheScene()
+        {
+            SceneData scene = JsonConvert.DeserializeObject<SceneData>(
+                @"{""id"": 1, ""skyboxAsset"": {""assetTypeId"": 5}, ""timedEvents"": [
+                    {""id"": ""spots"", ""eventType"": 5, ""stickTo"": ""pano"", ""hotspots"": []},
+                    {""id"": ""pano"", ""eventType"": 6, ""displayType"": 4},
+                    {""id"": ""loose"", ""eventType"": 5, ""hotspots"": []}]}");
+            var layers = scene.TimedEvents.OfType<HotspotEventData>().ToList();
+
+            Assert.AreEqual("pano", layers[0].StuckPicture?.Id, "found even though it comes after the layer");
+            Assert.IsTrue(layers[0].StuckPicture.IsPanorama);
+            Assert.IsNull(layers[1].StuckPicture);
+        }
+    }
 }

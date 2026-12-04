@@ -28,6 +28,18 @@ namespace AccessVR.OrchestrateVR.SDK
 
         [JsonIgnore] public HotspotVisibilityOptions HotspotVisibility = HotspotVisibilityOptions.Visible;
 
+        /// <summary>
+        /// The id of the picture in the Scene this layer sticks its Hotspots
+        /// to, or empty. The server saves a stuck Hotspot's position just in
+        /// front of its spot on the picture.
+        /// </summary>
+        [JsonProperty("stickTo")] public string StickTo;
+
+        /// <summary>The picture in the Scene this layer sticks its Hotspots to, or null.</summary>
+        [JsonIgnore] public MediaEventData StuckPicture => string.IsNullOrEmpty(StickTo)
+            ? null
+            : GetParentScene()?.TimedEvents?.Find(layer => layer.Id == StickTo) as MediaEventData;
+
         public override void SetParentScene(SceneData scene)
         {
             base.SetParentScene(scene);
@@ -45,6 +57,7 @@ namespace AccessVR.OrchestrateVR.SDK
             Hotspots.ForEach(hotspot =>
             {
                 hotspot.Visibility = HotspotVisibility;
+                hotspot.Stuck = !string.IsNullOrEmpty(StickTo);
                 // A hidden hotspot must never be revealed by its label: a
                 // stored alwaysShowLabels=true is ignored in Hidden mode (web
                 // effectiveAlwaysShowLabels rule).
