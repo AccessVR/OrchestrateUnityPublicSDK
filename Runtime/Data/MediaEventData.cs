@@ -50,7 +50,14 @@ namespace AccessVR.OrchestrateVR.SDK
             _ => 0f,
         };
 
+        /// <summary>
+        /// Whether a Panorama dims the skybox while it shows (Darken Skybox).
+        /// </summary>
+        [JsonProperty("darkenSkybox")] public bool DarkenSkybox;
+
         [JsonIgnore] public bool IsPanorama => DisplayType == DisplayTypeOptions.Panorama;
+
+        [JsonIgnore] public bool DarkensSkybox => IsPanorama && DarkenSkybox;
 
         [JsonIgnore] public bool IsFrameless => Frame == "none";
     }
