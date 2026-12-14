@@ -14,10 +14,19 @@ namespace AccessVR.OrchestrateVR.SDK
 		
 		private readonly List<DownloadableFileData> _files = new List<DownloadableFileData>();
 
-		public DownloadableFileData NextFileData => _files.Find(file => !Orchestrate.CacheContains(file));
+		/// <summary>
+		/// The files still to fetch, in the order they are fetched. The job
+		/// keeps this list itself. It used to ask the file system which of
+		/// its files were on the device as each one landed, about 70 ms of
+		/// checks for an Experience of 150 files, and when several small
+		/// files landed in a second the headset lost half its frames.
+		/// </summary>
+		private readonly List<DownloadableFileData> _waiting = new List<DownloadableFileData>();
+
+		public DownloadableFileData NextFileData => _waiting.Count > 0 ? _waiting[0] : null;
 		
-		private int FilesDownloaded => _files.FindAll(Orchestrate.CacheContains).Count;
-		public bool IsComplete => _files.Count == FilesDownloaded;
+		private int FilesDownloaded => _files.Count - _waiting.Count;
+		public bool IsComplete => _waiting.Count == 0;
 		
 		public bool IsCancelled = false;
 
@@ -39,9 +48,29 @@ namespace AccessVR.OrchestrateVR.SDK
 		
 		public event EventHandler<DownloadJobProgressEventArgs> OnProgress;
 
-		public void AddFile(DownloadableFileData file) => _files.Add(file);
+		public void AddFile(DownloadableFileData file)
+		{
+			_files.Add(file);
+			if (!Orchestrate.CacheContains(file))
+			{
+				_waiting.Add(file);
+			}
+		}
 		
-		public void RemoveFile(DownloadableFileData file) => _files.Remove(file);
+		public void RemoveFile(DownloadableFileData file)
+		{
+			_files.Remove(file);
+			_waiting.Remove(file);
+		}
+
+		/// <summary>
+		/// Compares by reference: two files are equal when their paths on the
+		/// device are, and working those out asks the file system again.
+		/// </summary>
+		public void MarkDownloaded(DownloadableFileData file)
+		{
+			_waiting.RemoveAll(waiting => ReferenceEquals(waiting, file));
+		}
 
 		public IDownloadable Downloadable { get; }
 

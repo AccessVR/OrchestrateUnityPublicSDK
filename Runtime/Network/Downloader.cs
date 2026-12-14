@@ -51,6 +51,7 @@ namespace AccessVR.OrchestrateVR.SDK
 				if (!string.IsNullOrEmpty(file.Contents))
 				{
 					Orchestrate.WriteCache(file, file.Contents);;
+					job.MarkDownloaded(file);
 					StartCoroutine(StartNextDownload(job));
 				}
 				else
@@ -87,6 +88,7 @@ namespace AccessVR.OrchestrateVR.SDK
 						try
 						{
 							Orchestrate.FinalizeTempCache(file);
+							job.MarkDownloaded(file);
 							Debug.Log($"Downloaded {file}");
 							
 							if (!job.IsComplete && !job.IsCancelled)
