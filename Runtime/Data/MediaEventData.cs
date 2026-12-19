@@ -51,6 +51,14 @@ namespace AccessVR.OrchestrateVR.SDK
         };
 
         /// <summary>
+        /// False for a Panorama whose Shape the author set to Flat. Absent, or
+        /// null, it curves, as every Panorama did before the setting.
+        /// </summary>
+        [JsonProperty("curved")] public bool? Curved;
+
+        [JsonIgnore] public bool IsCurved => Curved != false;
+
+        /// <summary>
         /// Whether a Panorama dims the skybox while it shows (Darken Skybox).
         /// </summary>
         [JsonProperty("darkenSkybox")] public bool DarkenSkybox;

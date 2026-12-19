@@ -94,6 +94,17 @@ namespace AccessVR.OrchestrateVR.SDK.Tests
             Assert.AreEqual(turn, layer.PanoramaTurnDegrees);
         }
 
+        [TestCase("", true)]
+        [TestCase(@", ""curved"": true", true)]
+        [TestCase(@", ""curved"": null", true)]
+        [TestCase(@", ""curved"": false", false)]
+        public void TestAPanoramaCurvesUnlessMadeFlat(string curved, bool isCurved)
+        {
+            var layer = Make(@", ""displayType"": 4" + curved);
+
+            Assert.AreEqual(isCurved, layer.IsCurved);
+        }
+
         [Test]
         public void TestAWorldspacePictureCanDropItsFrame()
         {
